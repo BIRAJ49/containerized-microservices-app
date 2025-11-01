@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:6
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: tasks
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27018:27017"
+
+  api:
+    build:
+      context: ./services/api
+    environment:
+      API_PORT: 4000
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: tasks
+    depends_on:
+      - mongo
+    ports:
+      - "4000:4000"
+
+  web:
+    build:
+      context: ./services/web
+    environment:
+      WEB_PORT: 3000
+      API_BASE_URL: http://api:4000
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo-data:
